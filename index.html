@@ -738,8 +738,12 @@ const TEMPLATES = {
   pantografo: {
     label: 'Puerta Pantógrafo',
     specs: [
-      'Puerta con apertura tipo pantógrafo',
-      'Terminación con pintura horno'
+      'Puerta de apertura tipo pantógrafo',
+      'Fabricada en chapa N°18',
+      'Con doble chapa y aislante térmico',
+      'Sistema de bisagras de pistón',
+      'Manijón de acero inoxidable',
+      'Terminación con pintura a horno'
     ],
     perM2: [
       { key:'valor1', label:'Chapa y plegado', def:150000 },
@@ -1404,14 +1408,11 @@ async function generarPDF(modo){
 
   // Condiciones comerciales (forma de pago, entrega y validez: ~45 mm de alto)
   if (y > 235){ doc.addPage(); y = 20; }
-  const mitad = Math.round(totalEfvo / 2);
-  const mitadT = Math.round(totalTransf / 2);
   doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(30,30,30);
-  doc.text('Forma de pago: efectivo y transferencia', marginX, y);
+  doc.text('Forma de pago', marginX, y);
   y += 5.5;
   doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
-  doc.text('•  Efectivo: seña del 50% al iniciar el trabajo ' + fmt(mitad) + ' y 50% restante al finalizar ' + fmt(totalEfvo - mitad), marginX, y); y += 4.8;
-  doc.text('•  Transferencia: seña del 50% al iniciar ' + fmt(mitadT) + ' y 50% restante al finalizar ' + fmt(totalTransf - mitadT), marginX, y); y += 4.8;
+  doc.text('•  Efectivo o transferencia: 50% para iniciar el trabajo y el 50% restante al finalizar el mismo.', marginX, y); y += 4.8;
   y += 3;
   doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(30,30,30);
   doc.text('Tiempo de entrega', marginX, y);
