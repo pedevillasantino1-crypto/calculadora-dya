@@ -1168,7 +1168,7 @@ async function preloadLogo(){
 }
 
 // ---------- Numeración y condiciones del presupuesto ----------
-const DIAS_VALIDEZ = 10;
+const DIAS_VALIDEZ = 15;
 function proximoNumero(){
   try{ return parseInt(localStorage.getItem('nro-proximo'), 10) || 1; }catch(e){ return 1; }
 }
@@ -1402,20 +1402,29 @@ async function generarPDF(modo){
   doc.text('Pagando en efectivo 10% de descuento: ' + fmt(totalEfvo), rightX, y+3, { align:'right' });
   y += 12;
 
-  // Condiciones comerciales
-  if (y > 250){ doc.addPage(); y = 20; }
+  // Condiciones comerciales (forma de pago, entrega y validez: ~45 mm de alto)
+  if (y > 235){ doc.addPage(); y = 20; }
   const mitad = Math.round(totalEfvo / 2);
   const mitadT = Math.round(totalTransf / 2);
   doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(30,30,30);
-  doc.text('Forma de pago', marginX, y);
+  doc.text('Forma de pago: efectivo y transferencia', marginX, y);
   y += 5.5;
   doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
   doc.text('•  Efectivo: seña del 50% al iniciar el trabajo ' + fmt(mitad) + ' y 50% restante al finalizar ' + fmt(totalEfvo - mitad), marginX, y); y += 4.8;
   doc.text('•  Transferencia: seña del 50% al iniciar ' + fmt(mitadT) + ' y 50% restante al finalizar ' + fmt(totalTransf - mitadT), marginX, y); y += 4.8;
-  const demora = doc.splitTextToSize('•  Una vez abonado, el trabajo tiene una demora de instalación de 30 días aproximadamente.', rightX - marginX);
-  doc.text(demora, marginX, y); y += 4.8 * demora.length + 2.2;
+  y += 3;
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(30,30,30);
+  doc.text('Tiempo de entrega', marginX, y);
+  y += 5.5;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
+  doc.text('•  25 a 30 días, una vez abonada la seña.', marginX, y); y += 7.8;
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(30,30,30);
+  doc.text('Presupuesto válido por ' + DIAS_VALIDEZ + ' días', marginX, y);
+  y += 5.5;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
+  doc.text('Desde el ' + fecha + ' hasta el ' + venceTexto + '.', marginX, y); y += 4.8;
   doc.setFontSize(8.5); doc.setTextColor(120,120,120);
-  doc.text(doc.splitTextToSize('Presupuesto válido por ' + DIAS_VALIDEZ + ' días, hasta el ' + venceTexto + '. Pasada esa fecha, el valor podría modificarse.', rightX - marginX), marginX, y);
+  doc.text('Pasada esta fecha, el valor podría modificarse.', marginX, y);
 
   const nombreArchivo = 'presupuesto-' + String(numero).padStart(4, '0') + (cliente ? '-'+cliente.replace(/\s+/g,'_') : '') + '.pdf';
   const pdfBlob = doc.output('blob');
