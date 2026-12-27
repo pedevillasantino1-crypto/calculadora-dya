@@ -526,6 +526,7 @@
       <div class="btn-add-row">
         <button class="btn-add" onclick="agregarFrente('frente')">+ Frente de parrilla</button>
         <button class="btn-add" onclick="agregarFrente('bajomesada')">+ Bajo mesada</button>
+        <button class="btn-add" onclick="agregarFrente('isla')">+ Isla</button>
         <button class="btn-add" onclick="agregarFrente('parrillamodular')">+ Parrilla Modular</button>
         <button class="btn-add" onclick="agregarFrente('alacena')">+ Alacena</button>
         <button class="btn-add" onclick="agregarFrente('pantografo')">+ Puerta Pantógrafo</button>
@@ -661,6 +662,7 @@ const TEMPLATES = {
   },
   bajomesada: {
     label: 'Bajo Mesada',
+    soloLabel: 'Solo bajo mesada',
     specs: [
       'Estructura en chapa N°18',
       'Puertas con bisagras de cierre suave',
@@ -680,6 +682,39 @@ const TEMPLATES = {
       { key:'manoobra', label:'Mano de obra e instalación', def:180000 },
     ],
     // Fijos que reemplazan a los de arriba SOLO si en el ítem se aprieta "Solo bajo mesada".
+    fixedSolo: [
+      { key:'logistica', label:'Logística', def:120000 },
+      { key:'manoobra', label:'Mano de obra', def:80000 },
+      { key:'gastotaller', label:'Gasto de taller', def:60000 },
+      { key:'instalacion', label:'Instalación', def:300000 },
+    ],
+    // Estantes internos: ancho de estante (m) × profundidad fija, por m² y sin ganancia.
+    estante: { label:'Estante interno', prof:0.65, def:175000 },
+    ganancia: { label:'Ganancia real', defPct:19 }
+  },
+  // Isla: igual que Bajo mesada (mismos precios y cálculo) pero con sus propios valores base.
+  isla: {
+    label: 'Isla',
+    specs: [
+      'Estructura en chapa N°18',
+      'Puertas con bisagras de cierre suave',
+      'Terminación con pintura horno'
+    ],
+    perM2: [
+      { key:'valor1', label:'Chapa', def:150000 },
+      { key:'valor2', label:'Pintura', def:42000 },
+    ],
+    perUnit: [
+      { key:'bisagra', label:'Bisagra', def:15000, qty:'bisagras' },
+      { key:'kit', label:'Kit', def:10000, qty:'kit' },
+      { key:'carbonero', label:'Carbonero', def:250000, qty:'carbonero' },
+      { key:'cubiertero', label:'Cubiertero', def:180000, qty:'cubiertero' },
+    ],
+    fixed: [
+      { key:'manoobra', label:'Mano de obra e instalación', def:180000 },
+    ],
+    // Fijos que reemplazan a los de arriba SOLO si en el ítem se aprieta "Solo isla".
+    soloLabel: 'Solo isla',
     fixedSolo: [
       { key:'logistica', label:'Logística', def:120000 },
       { key:'manoobra', label:'Mano de obra', def:80000 },
@@ -923,7 +958,7 @@ function buildValoresBaseHTML(){
       html += `<label>${it.label}</label><input type="text" inputmode="numeric" id="v_${tkey}_${it.key}" value="${it.def}">`;
     });
     if (t.fixedSolo){
-      html += `<div class="subgroup-title">Fijos si se aprieta "Solo bajo mesada" (reemplazan a los de arriba)</div>`;
+      html += `<div class="subgroup-title">Fijos si se aprieta "${t.soloLabel || 'Solo bajo mesada'}" (reemplazan a los de arriba)</div>`;
       t.fixedSolo.forEach(it => {
         html += `<label>${it.label}</label><input type="text" inputmode="numeric" id="v_${tkey}_solo_${it.key}" value="${it.def}">`;
       });
@@ -1100,7 +1135,7 @@ function render(){
         <input type="text" value="${f.desc}" oninput="actualizarFrente(${f.id},'desc',this.value)">
         <button class="btn-del" onclick="eliminarFrente(${f.id})">✕</button>
       </div>
-      ${t.fixedSolo ? `<button type="button" class="btn-solo${f.soloBM ? ' on' : ''}" onclick="alternarSoloBM(${f.id})">${f.soloBM ? '✓ Solo bajo mesada (activado)' : 'Solo bajo mesada'}</button>` : ''}
+      ${t.fixedSolo ? `<button type="button" class="btn-solo${f.soloBM ? ' on' : ''}" onclick="alternarSoloBM(${f.id})">${f.soloBM ? '✓ ' + (t.soloLabel || 'Solo bajo mesada') + ' (activado)' : (t.soloLabel || 'Solo bajo mesada')}</button>` : ''}
       <div class="medidas-row">${medidasHTML}</div>
       <div class="cant-grid">${qtyFieldsHTML}</div>
       <div class="medidas-row"><div class="field" style="grid-column:1 / -1;"><label>Descuento ($)</label><input type="text" inputmode="numeric" placeholder="0" value="${mostrarNum(f.descuento)}" oninput="actualizarFrente(${f.id},'descuento',this.value)"></div></div>
@@ -1605,7 +1640,7 @@ async function enviarASheets(cliente, fecha, totalTransf, groups, order, numero,
     bajomesada: resumen['bajomesada'] || '',
     // La planilla no tiene columna Alacena: va junto con la parrilla modular
     // en la columna "Parrilla modular" / "Otro".
-    otro: [resumen['parrillamodular'], resumen['alacena'], resumen['pantografo']].filter(Boolean).join('; '),
+    otro: [resumen['parrillamodular'], resumen['alacena'], resumen['pantografo'], resumen['isla']].filter(Boolean).join('; '),
     // El mismo "Total a abonar" que figura en el PDF (antes iba sin el 12%).
     presupuesto: totalTransf,
     presupuestoEfectivo: totalEfvo,
@@ -1716,7 +1751,7 @@ function detalleFrente(f){
     if (q) d.costos.push({ label: it.label + ' (' + m(q) + ' × ' + fmt(val('v_'+f.template+'_'+it.key)) + extra + ')', value: sub });
   });
   fijosDe(f, t).lista.forEach(it => { d.costos.push({ label: it.label, value: c.items[i++].value }); });
-  if (f.soloBM) d.datos.push('Modo: Solo bajo mesada');
+  if (f.soloBM) d.datos.push('Modo: ' + (t.soloLabel || 'Solo bajo mesada'));
   if (t.estante){
     const sub = c.items[i++].value;
     const m2 = (f.anchoEstantes || 0) * t.estante.prof;
