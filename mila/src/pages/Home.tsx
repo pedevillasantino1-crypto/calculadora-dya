@@ -34,8 +34,8 @@ export default function Home() {
     <>
       <section className="hero">
         <picture>
-          <source media="(max-width: 760px)" srcSet={src('/img/hero-m.webp')} width={896} height={1152} />
-          <img src={src('/img/hero.webp')} width={1536} height={864} alt="Modelo sonriente con camisa blanca y una cartera rosa de la colección" fetchPriority="high" />
+          <source media="(max-width: 760px)" srcSet={src('/img/hero-m.webp')} width={896} height={1120} />
+          <img src={src('/img/hero.webp')} width={1628} height={752} alt="Modelo sonriente con camisa blanca y una cartera rosa de la colección" fetchPriority="high" />
         </picture>
         <div className="hero-text">
           <p className="wordmark" aria-hidden="true">{brand.name}</p>
@@ -61,7 +61,7 @@ export default function Home() {
 
       {sale.length > 0 && (
         <section className="promo">
-          <img src={src('/img/promo.webp')} width={1152} height={896} alt="Cartera bandolera roja sobre un vestido negro, en la calle" loading="lazy" />
+          <img src={src('/img/promo.webp')} width={1120} height={896} alt="Cartera bandolera roja sobre un vestido negro, en la calle" loading="lazy" />
           <div>
             <h2>{texts.promoTitle}</h2>
             <p>{texts.promoText}</p>
@@ -75,7 +75,7 @@ export default function Home() {
 
       <Shelf title="Destacadas" to="/carteras" products={products.filter((p) => p.isFeatured)} />
 
-      <section className="group"><img src={src('/img/grupo.webp')} width={1536} height={864} loading="lazy" alt="Tres carteras MILA, negra, roja y blanca, sobre bloques rosas" />
+      <section className="group"><img src={src('/img/grupo.webp')} width={1328} height={752} loading="lazy" alt="Tres carteras MILA, negra, roja y blanca, sobre bloques rosas" />
         <div><h2>Cada una con su nombre</h2><p>Quince modelos, cuatro colores y una sola idea: que la cartera sea lo primero que elegís.</p><Link className="btn light" to="/sobre-nosotros">Conocé la historia</Link></div>
       </section>
 

@@ -14,7 +14,7 @@ export function About() {
   return (
     <>
       <section className="split">
-        <img src={src('/img/about.webp')} width={1152} height={896} alt="Mesa de taller con cueros rosas y rojos, herramientas y una cartera en armado" />
+        <img src={src('/img/about.webp')} width={1120} height={896} alt="Mesa de taller con cueros rosas y rojos, herramientas y una cartera en armado" />
         <div><h1>{texts.aboutTitle}</h1>{texts.aboutText.split(/\n+/).map((p) => <p key={p}>{p}</p>)}</div>
       </section>
       <section className="wrap section three">
@@ -79,7 +79,7 @@ export function Wholesale() {
   return (
     <>
       <section className="split rev">
-        <img src={src('/img/mayorista.webp')} width={1152} height={896} alt="Showroom rosa con carteras exhibidas en estantes blancos" />
+        <img src={src('/img/mayorista.webp')} width={1120} height={896} alt="Showroom rosa con carteras exhibidas en estantes blancos" />
         <div><h1>Vendé MILA en tu local</h1><p>{settings.texts.wholesaleText}</p>
           <a className="btn" target="_blank" rel="noopener noreferrer" href={waLink(settings, '¡Hola! Quiero información sobre ventas mayoristas.')}><WhatsAppIcon /> Consultar por WhatsApp</a></div>
       </section>

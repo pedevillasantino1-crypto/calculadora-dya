@@ -107,9 +107,9 @@ main { animation: fade .35s; }
 .promo li span { font-weight: 450; }
 .promo li small { display: block; font-size: .92rem; font-weight: 400; }
 .promo s { opacity: .72; }
-.group { position: relative; }
+.group { display: grid; grid-template-columns: 2fr 1fr; background: var(--ink); }
 .group img { width: 100%; height: clamp(380px, 44vw, 640px); object-fit: cover; }
-.group > div { position: absolute; left: max(16px, (100% - 1320px) / 2); bottom: clamp(16px, 4vw, 56px); background: var(--ink); color: var(--on-ink); padding: clamp(22px, 3vw, 40px); border-radius: 6px; display: grid; gap: 14px; justify-items: start; max-width: min(420px, 100% - 32px); }
+.group > div { color: var(--on-ink); padding: clamp(22px, 3.4vw, 56px); display: grid; gap: 16px; align-content: center; justify-items: start; }
 .reviews ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; margin-top: 26px; }
 .reviews li { display: grid; gap: 12px; align-content: start; }
 .reviews .section-head { margin-bottom: 8px; }
@@ -296,7 +296,7 @@ table { border-collapse: collapse; } th, td { text-align: left; padding: 12px 12
   .reviews ul { grid-template-columns: 1fr; gap: 26px; } .perks ul { gap: 18px 14px; }
   .two { grid-template-columns: 1fr; } .sort { flex: 1; justify-content: end; font-size: 0; gap: 0; }
   .catalog-head > div { width: 100%; } .steps { font-size: .92rem; }
-  .group > div { position: static; max-width: none; border-radius: 0; } .group img { height: 300px; }
+  .group { grid-template-columns: 1fr; } .group img { height: 300px; }
   .order-list a { grid-template-columns: 1fr auto; }
   .wa-float { right: 14px; bottom: 14px; width: 52px; height: 52px; }
 }
