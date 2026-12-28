@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Tres Botones</title>
+<meta name="claude:search" content="Tienda online de chombas (polos) de piqué con una chomba 3D gigante que gira. Se elige entre seis colores, se cambia cuello, diseño, iniciales bordadas y talle en vivo, y se arma el pedido en un carrito. Colores plenos, letras infladas, objetos flotando. Landing de ropa, catálogo, personalizador de producto.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chombas de piqué que armás a tu gusto: color, cuello, diseño e iniciales.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <a class="marca" href="#inicio"><i></i><i></i><i></i><span>Tres Botones</span></a>
+  <nav><a href="#armar">Armá la tuya</a><a href="#carta">Chombas</a><a href="#detalles">Detalles</a><a href="#talles">Talles</a></nav>
+  <button id="abrir" class="pildora">Pedido <b id="cuenta">0</b></button>
+</header>
+
+<main>
+<section class="tope" id="inicio">
+  <div class="escenario" id="escenario">
+    <div class="intro"><h1>Tres Botones</h1><p>Chombas de piqué, armadas a tu gusto.</p></div>
+    <div class="fondo"><div class="fantasma" id="fantasma" aria-hidden="true"></div><img id="poster" src="img/cancha.webp" alt="" width="700" height="700"></div>
+    <canvas id="lienzo" aria-hidden="true"></canvas>
+    <div class="capa" id="capa">
+      <div class="giro" id="giro"></div>
+      <div class="ficha" id="ficha" aria-live="polite"></div>
+      <div class="ranura" id="ranuraA"></div>
+      <div class="colores"><button id="antes" class="flecha" aria-label="Chomba anterior">‹</button><div id="puntos"></div><button id="sigue" class="flecha" aria-label="Chomba siguiente">›</button></div>
+    </div>
+  </div>
+  <i class="ancla" id="armar"></i>
+</section>
+<div class="ranura movil" id="ranuraB">
+  <form class="panel" id="panel">
+    <h2>A tu gusto</h2>
+    <fieldset><legend>Talle</legend><div class="ops" id="oTalle"></div></fieldset>
+    <fieldset><legend>Cuello y puños</legend><div class="ops" id="oCuello"></div></fieldset>
+    <fieldset><legend>Diseño</legend><div class="ops" id="oPatron"></div></fieldset>
+    <label class="extra" for="iniciales"><span>Bordar iniciales</span><input id="iniciales" maxlength="3" placeholder="ABC" autocomplete="off" autocapitalize="characters" spellcheck="false"><em id="pIni"></em></label>
+    <label class="extra" for="regalo"><span>Caja de regalo</span><input id="regalo" type="checkbox"><em id="pReg"></em></label>
+    <div class="pie"><div class="cant"><button type="button" id="menos" aria-label="Una menos">−</button><output id="cant">1</output><button type="button" id="mas" aria-label="Una más">+</button></div>
+    <button class="sumar" type="submit">Agregar <b id="total"></b></button></div>
+  </form>
+</div>
+
+<section class="carta" id="carta"><h2>La carta: seis chombas.</h2><div class="grilla" id="grilla"></div></section>
+
+<section class="detalles" id="detalles"><h2>Lo que ves es lo que te ponés.</h2><div class="grilla" id="mosaico"></div></section>
+
+<section class="tiras" id="tiras" aria-label="Elegí por color"></section>
+
+<section class="talles" id="talles">
+  <div><h2>Tu talle, sin vueltas.</h2><p>Apoyá una chomba que te quede bien sobre la mesa y medila de axila a axila. Si estás entre dos talles, llevate el más grande.</p></div>
+  <table><thead><tr><th>Talle</th><th>Pecho</th><th>Largo</th><th>Manga</th></tr></thead><tbody id="medidas"></tbody></table>
+</section>
+</main>
+
+<footer>
+  <p class="frase">Te la abrochás a la mañana y te olvidás hasta la noche.</p>
+  <div class="cols">
+    <div><h3>Pedidos</h3><a href="#armar">Armá la tuya</a><a href="#carta">Ver las seis</a><a href="#talles">Guía de talles</a></div>
+    <div><h3>Sobre esta página</h3><p>Marca, precios y medidas de muestra.</p></div>
+    <div><h3>Modelos 3D</h3><p>Chomba de <a href="https://sketchfab.com/3d-models/0ca5cefbaecd4ece83e8b2fe9d011225">Ikal.Ichwan</a>, pelota de <a href="https://sketchfab.com/3d-models/edc344dcc65440ea97b5eae84f1957a4">Tentrox</a>, limón de <a href="https://sketchfab.com/3d-models/2a9e10ffd5b0405eaabfe496d61de0bd">Maker3000</a>, botón de <a href="https://sketchfab.com/3d-models/c43d7365730c4d15ad20181b31d4d363">Blender3D</a>, percha de <a href="https://sketchfab.com/3d-models/3b5ada364d634aa18007f9c8d8dc79ce">ROH3D</a> y lentes de <a href="https://sketchfab.com/3d-models/deeb41e3f5f1480bb6f79f474c9f7ef5">AlvaWong</a>, modificados, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>.</p></div>
+  </div>
+  <div class="gigante" aria-hidden="true">Tres Botones</div>
+</footer>
+
+<dialog id="carrito" aria-labelledby="tCarrito">
+  <div class="cab"><h2 id="tCarrito">Tu pedido</h2><button id="cerrar" class="flecha" aria-label="Cerrar">×</button></div>
+  <ul id="items"></ul>
+  <div class="cierre"><p>Total <b id="suma"></b></p><div id="accion"></div><p id="aviso" role="status"></p></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
