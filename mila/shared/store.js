@@ -306,7 +306,9 @@ export function createStore(repo, { now = () => Date.now(), paymentsMode = 'demo
     return repo.customers.all().map(({ passwordHash, ...c }) => {
       const mine = orders.filter((o) => o.buyer.email === c.email);
       const valid = mine.filter((o) => o.status !== 'cancelado');
-      return { ...c, registered: Boolean(passwordHash), orders: mine, orderCount: mine.length, spent: valid.reduce((n, o) => n + o.total, 0), lastOrderAt: mine[0]?.createdAt ?? null };
+      // Quien solo creó una cuenta no cargó localidad: se toma la de su último pedido.
+      const place = c.city ? c : mine[0]?.buyer;
+      return { ...c, city: place?.city ?? '', province: place?.province ?? '', registered: Boolean(passwordHash), orders: mine, orderCount: mine.length, spent: valid.reduce((n, o) => n + o.total, 0), lastOrderAt: mine[0]?.createdAt ?? null };
     }).sort((a, b) => (b.lastOrderAt ?? b.createdAt).localeCompare(a.lastOrderAt ?? a.createdAt));
   }
 
