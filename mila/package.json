@@ -1,0 +1,37 @@
+{
+  "name": "mila-tienda",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MILA, Bags & Accessories: tienda online y panel de administración",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"node --watch server/index.js\" \"vite\"",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "backup": "node server/scripts/backup.js",
+    "admin:clave": "node server/scripts/admin-password.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/jost": "^6.0.0",
+    "@fontsource/italiana": "^6.0.0",
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
