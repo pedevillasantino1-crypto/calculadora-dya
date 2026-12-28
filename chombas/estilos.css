@@ -43,8 +43,8 @@ nav{display:flex;gap:26px}nav a{padding:10px 0}nav a:hover{text-decoration:under
 #puntos i{display:block;height:100%;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,var(--c) 50%,var(--d) 50%);transition:scale .2s}#puntos [aria-pressed=true]{outline:3px solid var(--texto);outline-offset:-2px}#puntos button:hover i{scale:1.12}
 .flecha{width:44px;height:44px;border-radius:50%;background:#0003;font-size:26px;line-height:1;flex:none}.flecha:hover{background:#0005}
 
-.panel{color:var(--texto);background:color-mix(in srgb,var(--fondo) 62%,transparent);border:1.5px solid #ffffff59;border-radius:28px;padding:20px;display:grid;gap:12px}
-.capa .ranura{position:absolute;right:max(16px,3vw);top:calc(50% + 14px);translate:0 -50%;width:min(27vw,350px);min-width:300px}
+.panel{color:var(--texto);background:color-mix(in srgb,var(--fondo) 62%,transparent);border:1.5px solid #ffffff59;border-radius:28px;padding:18px;display:grid;gap:12px}
+.capa .ranura{position:absolute;right:max(16px,3vw);top:calc(50% + 14px);translate:0 -50%;width:min(27vw,350px);min-width:316px}
 .capa .panel{max-height:calc(100svh - 100px);overflow:auto}
 .panel h2{font-size:24px}
 fieldset{border:0;padding:0;margin:0}legend{padding:0;font-size:14px;font-weight:600;margin-bottom:6px}
@@ -57,8 +57,8 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;font-size:14px;font-weight
 .extra{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}.extra span{flex:1}.extra em{font-style:normal;font-size:14px}
 #iniciales{width:78px;height:44px;border-radius:12px;border:2px solid var(--texto);background:#0002;text-align:center;font-weight:800;text-transform:uppercase}#iniciales::placeholder{color:inherit;opacity:.6}
 #regalo{width:26px;height:26px;accent-color:var(--acento)}
-.pie{display:flex;gap:8px}.cant{display:flex;align-items:center;border-radius:99px;background:#0000002e}.cant button{width:44px;height:48px;background:none;font-size:22px}.cant output{min-width:18px;text-align:center;font-weight:800}
-.sumar{flex:1;min-height:48px;border-radius:99px;background:var(--acento);color:var(--sobre);font-weight:800;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}.sumar:hover,.pildora:hover{filter:brightness(1.08)}
+.pie{display:flex;flex-wrap:wrap;gap:8px}.cant{display:flex;align-items:center;border-radius:99px;background:#0000002e}.cant button{width:36px;height:48px;background:none;font-size:22px}.cant output{min-width:18px;text-align:center;font-weight:800}
+.sumar{flex:1 0 auto;min-height:48px;border-radius:99px;background:var(--acento);color:var(--sobre);font-weight:800;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}.sumar:hover,.pildora:hover{filter:brightness(1.08)}
 .movil{background:var(--fondo);padding:0 16px 40px}.movil:empty{display:none}.movil .panel{max-width:560px;margin:auto}
 
 @media(max-width:899px){
@@ -101,7 +101,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0c1
 .cab{display:flex;justify-content:space-between;align-items:center;padding:18px 20px}.cab h2{font-size:28px}
 #items{list-style:none;margin:0;padding:0 20px;flex:1;overflow:auto}#items li{display:grid;grid-template-columns:84px 1fr;gap:14px;padding:14px 0;border-bottom:2px solid #e3eef3}
 #items .foto{border-radius:16px;background:var(--f);height:84px;overflow:hidden}#items img{width:100%;height:auto}#items p{margin:2px 0 6px;font-size:15px}
-#items .linea .cant{background:#e3eef3}#items .cant button{height:44px}#items .vacio{display:block;padding:40px 0;border:0;font-size:18px}
+#items .linea .cant{background:#e3eef3}#items .cant button{width:44px;height:44px}#items .vacio{display:block;padding:40px 0;border:0;font-size:18px}
 .cierre{padding:16px 20px 22px}.cierre>p:first-child{display:flex;justify-content:space-between;font-size:20px;margin:0 0 12px}.cierre #aviso{margin:10px 0 0;font-size:15px;min-height:1.5em}
 #accion>*{display:grid;place-items:center;width:100%;min-height:52px;border-radius:99px;background:var(--tinta);color:#fff;font-weight:800;text-decoration:none}#accion>:disabled{opacity:.45;cursor:default}
 #toast{position:fixed;z-index:30;bottom:24px;left:50%;translate:-50% 120px;background:var(--tinta);color:#fff;font-weight:600;padding:13px 22px;border-radius:99px;transition:translate .35s;max-width:calc(100vw - 32px)}#toast.ver{translate:-50% 0}
