@@ -1026,9 +1026,12 @@ function alternarSoloBM(id){
 }
 
 // Aplica el descuento (en $) que se cargó en el ítem: baja el precio y la ganancia.
+// El descuento se carga sobre el precio que ve el cliente (precio de lista, con el 12%):
+// si ponés 100.000, el ítem baja exactamente 100.000. Por eso acá se descuenta
+// d / 1,12 del subtotal, que después vuelve a multiplicarse por 1,12.
 function calcularFrente(f){
   const c = calcularFrenteBase(f);
-  const d = Math.min(Math.max(f.descuento || 0, 0), c.total);
+  const d = Math.min(Math.max(f.descuento || 0, 0), precioLista(c.total)) / (1 + RECARGO_TRANSF);
   if (d > 0){
     c.items.push({ label: 'Descuento', value: -d });
     c.total -= d;
@@ -1819,6 +1822,11 @@ function renderHistorial(){
     if (histAbiertos.has(h.id)){
       panel = `
         <div class="hist-panel">
+          <div class="hist-entrega">¿Cómo paga?</div>
+          <div class="hist-acciones envolver">
+            <button class="${formaPagoDe(h) === 'efectivo' ? 'on-ok' : ''}" onclick="cambiarFormaPago(${h.id},'efectivo')">💵 Efectivo ${fmt(totalEfectivoDe(h))}</button>
+            <button class="${formaPagoDe(h) === 'transferencia' ? 'on-ok' : ''}" onclick="cambiarFormaPago(${h.id},'transferencia')">🏦 Transferencia ${fmt(h.total)}</button>
+          </div>
           <div class="hist-acciones envolver">
             <button class="${estado === 'aceptado' && !h.senaParcial ? 'on-ok' : ''}" onclick="marcarHistorial(${h.id},'aceptado','mitad')">✓ Aceptó y abonó 50%</button>
             <button class="${estado === 'aceptado' && h.senaParcial ? 'on-ok' : ''}" onclick="marcarHistorial(${h.id},'aceptado','parcial')">✓ Aceptó y abonó una parte</button>
@@ -1826,7 +1834,7 @@ function renderHistorial(){
           </div>
           ${estado === 'aceptado' && h.senaParcial ? `
           <div class="hist-entrega">
-            ¿Cuánto abonó? (de ${fmt(h.total)})
+            ¿Cuánto abonó? (de ${fmt(totalPedido(h))}, ${formaPagoDe(h)})
             <div class="sena-fila">
               <input type="text" inputmode="numeric" id="sena-${h.id}" placeholder="Ej: 500.000" value="${h.sena ? Math.round(h.sena).toLocaleString('es-AR') : ''}" onchange="cambiarSena(${h.id}, this.value)" onkeydown="if (event.key === 'Enter') this.blur()">
               <button class="btn-sec" onclick="cambiarSena(${h.id}, document.getElementById('sena-${h.id}').value, true)">Guardar</button>
@@ -1851,7 +1859,7 @@ function renderHistorial(){
         <div class="meta">${h.numero ? formatoNumero(h.numero) + ' · ' : ''}${h.fecha} · ${h.cantFrentes} ítem(s)</div>
         <span class="hist-estado">${etiqueta}</span>
       </div>
-      <div class="total">${fmt(h.total)}</div>
+      <div class="total">${fmt(totalPedido(h))}</div>
       <button class="btn-del" onclick="eliminarHistorialItem(${h.id})">✕</button>
       ${panel}
     `;
@@ -1870,10 +1878,27 @@ function toggleHistorial(id){
   renderHistorial();
 }
 
+// Forma de pago del pedido: 'efectivo' (con el 10% de descuento) o 'transferencia'
+// (el "Total a abonar"). Los presupuestos guardados sin elegir cuentan como transferencia.
+function formaPagoDe(h){ return h.formaPago === 'efectivo' ? 'efectivo' : 'transferencia'; }
+function totalEfectivoDe(h){ return h.totalEfvo != null ? h.totalEfvo : Math.round(h.total * (1 - DESC_EFECTIVO)); }
+function totalPedido(h){ return formaPagoDe(h) === 'efectivo' ? totalEfectivoDe(h) : h.total; }
+
+function cambiarFormaPago(id, forma){
+  const h = historial.find(x => x.id === id);
+  if (!h || formaPagoDe(h) === forma) return;
+  h.formaPago = forma;
+  // Si ya estaba aceptado con el 50%, la seña se recalcula con el total nuevo.
+  if (h.estado === 'aceptado' && !h.senaParcial) h.sena = Math.round(totalPedido(h) / 2);
+  guardarHistorialArray();
+  if (h.estado === 'aceptado') avisarSheetsEstado(h, h.pagado ? 'pagado' : 'aceptado');
+  renderHistorial();
+}
+
 // Seña que abonó el cliente: la mitad, o la parte que se cargó a mano.
 // Los presupuestos aceptados antes de esto no tienen h.sena: eran del 50%.
 function senaDe(h){
-  return h.sena != null ? h.sena : Math.round(h.total / 2);
+  return h.sena != null ? h.sena : Math.round(totalPedido(h) / 2);
 }
 
 // tipo ('mitad' o 'parcial') solo cuenta para 'aceptado'.
@@ -1896,7 +1921,7 @@ function marcarHistorial(id, estado, tipo){
         h.fechaEntrega = isoLocal(entrega);
       }
       h.senaParcial = parcial;
-      h.sena = parcial ? 0 : Math.round(h.total / 2);   // la parte se carga abajo
+      h.sena = parcial ? 0 : Math.round(totalPedido(h) / 2);   // la parte se carga abajo
     }
     h.estado = estado;
   }
@@ -1948,9 +1973,10 @@ async function avisarSheetsEstado(h, accion, estabaAceptado){
   const payload = {
     accion,
     cliente: h.cliente,
-    presupuesto: h.total,
+    presupuesto: totalPedido(h),
+    formaPago: formaPagoDe(h),
     numero: h.numero || '',
-    adelanto: accion === 'pagado' || (accion === 'aceptado' && h.pagado) ? h.total
+    adelanto: accion === 'pagado' || (accion === 'aceptado' && h.pagado) ? totalPedido(h)
       : accion === 'aceptado' || accion === 'nopagado' ? senaDe(h) : 0,
     fechaPagado: accion === 'pagado' && h.fechaPagado ? h.fechaPagado : '',
     plazoEntrega: accion === 'aceptado' && h.fechaEntrega ? fechaCorta(h.fechaEntrega) : '',
@@ -1960,7 +1986,7 @@ async function avisarSheetsEstado(h, accion, estabaAceptado){
     zona: h.zona || '',
     tel: h.tel || '',
     email: h.email || '',
-    detalle: [...(h.lineas || []), 'Total: ' + fmt(h.total)].join('\n')
+    detalle: [...(h.lineas || []), 'Total (' + formaPagoDe(h) + '): ' + fmt(totalPedido(h))].join('\n')
   };
   try{
     await fetch(url, {
@@ -2000,7 +2026,7 @@ function agendarEntrega(id){
   if (h.tel) contacto.push('WhatsApp: ' + h.tel);
   if (h.email) contacto.push('Email: ' + h.email);
   contacto.push('Presupuesto ' + (h.numero ? formatoNumero(h.numero) + ' ' : '') + 'del ' + h.fecha + (h.fechaAceptado ? ', aceptado el ' + fechaCorta(h.fechaAceptado) : ''));
-  const detalle = contacto.join('\n') + '\n\n' + [...(h.lineas || []), 'Total: ' + fmt(h.total)].join('\n');
+  const detalle = contacto.join('\n') + '\n\n' + [...(h.lineas || []), 'Total (' + formaPagoDe(h) + '): ' + fmt(totalPedido(h))].join('\n');
   const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
     '&text=' + encodeURIComponent('Entrega estimada – ' + h.cliente) +
     '&dates=' + ymd(dia) + '/' + ymd(sig) +
