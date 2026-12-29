@@ -527,6 +527,7 @@
         <button class="btn-add" onclick="agregarFrente('frente')">+ Frente de parrilla</button>
         <button class="btn-add" onclick="agregarFrente('bajomesada')">+ Bajo mesada</button>
         <button class="btn-add" onclick="agregarFrente('isla')">+ Isla</button>
+        <button class="btn-add" onclick="agregarFrente('agregado')">+ Agregados</button>
         <button class="btn-add" onclick="agregarFrente('parrillamodular')">+ Parrilla Modular</button>
         <button class="btn-add" onclick="agregarFrente('alacena')">+ Alacena</button>
         <button class="btn-add" onclick="agregarFrente('pantografo')">+ Puerta Pantógrafo</button>
@@ -658,6 +659,9 @@ const TEMPLATES = {
     // Porcentaje sobre el total de costos (sin carbonero ni cubiertero, que son
     // agregados a precio fijo). Se suma al precio, pero el renglón sólo se ve
     // en la app (el PDF muestra el precio final de cada ítem).
+    // Tilde "Chapa galvanizada" en cada frente: reemplaza el precio por m² de
+    // "Chapa y plegado". Mientras el precio esté en 0, se sigue usando el de la chapa común.
+    galvanizada: { key:'galvanizada', reemplaza:'valor1', label:'Chapa galvanizada y plegado', def:0 },
     ganancia: { label:'Ganancia real', defPct:19 }
   },
   bajomesada: {
@@ -767,6 +771,14 @@ const TEMPLATES = {
     ],
     estante: { label:'Estante interno', prof:0.40, def:175000 },
     ganancia: { label:'Ganancia real', defPct:19 }
+  },
+  // Agregados (campana, etc.): el nombre se escribe en el ítem y el precio se carga a mano.
+  // El precio que se carga es el que ve el cliente (como el resto de los ítems en el PDF).
+  agregado: {
+    label: 'Agregados',
+    manual: true,
+    specs: [],
+    perM2: [], perUnit: [], fixed: []
   },
   // Puerta pantógrafo: mismo esquema que el frente (por m² + por unidad + fijos + ganancia).
   // Los precios arrancan en 0: se cargan y se van variando en "Valores base".
@@ -918,6 +930,7 @@ function buildValoresBaseHTML(){
   let html = '';
   Object.keys(TEMPLATES).forEach(tkey => {
     const t = TEMPLATES[tkey];
+    if (t.manual) return;   // los agregados no tienen valores base: el precio va en cada ítem
     html += `<div class="template-block-title">${t.label}</div><div class="valores-grid">`;
     if (t.opciones){
       html += `<div class="subgroup-title">Opciones (precio por rango de medida)</div>`;
@@ -931,6 +944,9 @@ function buildValoresBaseHTML(){
     t.perM2.forEach(it => {
       html += `<label>${it.label}</label><input type="text" inputmode="numeric" id="v_${tkey}_${it.key}" value="${it.def}">`;
     });
+    if (t.galvanizada){
+      html += `<label>${t.galvanizada.label} (se usa con el tilde; en 0 = precio de chapa común)</label><input type="text" inputmode="numeric" id="v_${tkey}_${t.galvanizada.key}" value="${t.galvanizada.def}">`;
+    }
     if (t.estante){
       html += `<label>${t.estante.label} (prof. ${Math.round(t.estante.prof * 100)} cm, sin ganancia)</label><input type="text" inputmode="numeric" id="v_${tkey}_estante" value="${t.estante.def}">`;
     }
@@ -983,7 +999,7 @@ function buildValoresBaseHTML(){
 function agregarFrente(template){
   frentes.push({
     id: nextId++,
-    desc: TEMPLATES[template].label + ' ' + nextId,
+    desc: template === 'agregado' ? 'Campana' : TEMPLATES[template].label + ' ' + nextId,
     template: template,
     ancho: 0, alto: 0,
     bisagras: 0, kit: 0, carbonero: 0, cubiertero: 0, anchoEstantes: 0,
@@ -1002,7 +1018,7 @@ function eliminarFrente(id){
 function actualizarFrente(id, campo, valor){
   const f = frentes.find(f => f.id === id);
   if (!f) return;
-  f[campo] = campo === 'desc' ? valor : (campo === 'descuento' ? precio(valor) : num(valor));
+  f[campo] = campo === 'desc' ? valor : ((campo === 'descuento' || campo === 'precioManual') ? precio(valor) : num(valor));
   calcularTotales();
 }
 
@@ -1016,6 +1032,13 @@ function cambiarTemplate(id, nuevoTemplate){
 // Fijos que corresponden al ítem: los de "Solo bajo mesada" si está activado, si no los normales.
 function fijosDe(f, t){
   return (f.soloBM && t.fixedSolo) ? { lista: t.fixedSolo, pref: 'v_'+f.template+'_solo_' } : { lista: t.fixed, pref: 'v_'+f.template+'_' };
+}
+
+function alternarGalvanizada(id, on){
+  const f = frentes.find(f => f.id === id);
+  if (!f) return;
+  f.galvanizada = !!on;
+  render();
 }
 
 function alternarSoloBM(id){
@@ -1040,8 +1063,26 @@ function calcularFrente(f){
   return c;
 }
 
+// Precio por m² de un renglón, teniendo en cuenta el tilde de chapa galvanizada.
+function precioM2(f, t, it){
+  const g = t.galvanizada;
+  if (g && f.galvanizada && it.key === g.reemplaza){
+    const pg = val('v_'+f.template+'_'+g.key);
+    if (pg > 0) return { label: g.label, v: pg };
+    return { label: it.label + ' (galvanizada sin precio cargado)', v: val('v_'+f.template+'_'+it.key), falta: true };
+  }
+  return { label: it.label, v: val('v_'+f.template+'_'+it.key) };
+}
+
 function calcularFrenteBase(f){
   const t = TEMPLATES[f.template] || TEMPLATES.frente;
+
+  if (t.manual){
+    // El precio cargado es el precio al cliente: se guarda sin el 12% para que,
+    // al sumarlo como al resto, vuelva a dar exactamente lo que se escribió.
+    const v = (f.precioManual || 0) / (1 + RECARGO_TRANSF);
+    return { area: 0, items: [{ label: 'Precio cargado', value: v }], total: v, ganancia: 0 };
+  }
 
   if (t.opciones){
     const idx = f.opcion || 0;
@@ -1054,9 +1095,9 @@ function calcularFrenteBase(f){
   let total = 0;
   const items = [];
   t.perM2.forEach(it => {
-    const v = val('v_'+f.template+'_'+it.key);
-    const sub = area * v;
-    items.push({ label: it.label, value: sub });
+    const pm = precioM2(f, t, it);
+    const sub = area * pm.v;
+    items.push({ label: pm.label, value: sub });
     total += sub;
   });
   // Carbonero y cubiertero son agregados a precio fijo: no llevan ganancia.
@@ -1110,7 +1151,10 @@ function render(){
     let qtyFieldsHTML = '';
     let totalInfoHTML = '';
 
-    if (t.opciones){
+    if (t.manual){
+      medidasHTML = `<div class="field" style="grid-column:1 / -1;"><label>Precio al cliente ($)</label><input type="text" inputmode="numeric" placeholder="0" value="${mostrarNum(f.precioManual)}" oninput="actualizarFrente(${f.id},'precioManual',this.value)"></div>`;
+      totalInfoHTML = `<span class="label">Precio cargado a mano</span><span class="val">${fmt(precioLista(calc.total))}</span>`;
+    } else if (t.opciones){
       const opcionesHTML = t.opciones.map((op, i) =>
         `<option value="${i}" ${ (f.opcion||0) === i ? 'selected' : '' }>${op.label}</option>`
       ).join('');
@@ -1124,6 +1168,12 @@ function render(){
       t.perUnit.forEach(it => {
         qtyFieldsHTML += `<div class="field"><label>Cant. ${it.label}</label><input type="text" inputmode="numeric" placeholder="0" value="${mostrarNum(f[it.qty])}" oninput="actualizarFrente(${f.id},'${it.qty}',this.value)"></div>`;
       });
+      if (t.galvanizada){
+        qtyFieldsHTML += `<label class="hist-toggle-row" style="grid-column:1 / -1;"><input type="checkbox" ${f.galvanizada ? 'checked' : ''} onchange="alternarGalvanizada(${f.id}, this.checked)"> Chapa galvanizada</label>`;
+        if (f.galvanizada && !val('v_'+f.template+'_'+t.galvanizada.key)){
+          qtyFieldsHTML += `<div class="pdf-msg" style="grid-column:1 / -1;">Falta cargar el precio de la chapa galvanizada en Valores base: por ahora se calcula con la chapa común.</div>`;
+        }
+      }
       if (t.estante){
         qtyFieldsHTML += `<div class="field"><label>Estantes internos: ancho (m)</label><input type="text" inputmode="decimal" placeholder="0,00" value="${mostrarNum(f.anchoEstantes)}" oninput="actualizarFrente(${f.id},'anchoEstantes',this.value)"></div>`;
       }
@@ -1182,8 +1232,8 @@ function calcularTotales(){
     if (valSpan) valSpan.textContent = fmt(precioLista(calc.total));
     if (labelSpan){
       const t = TEMPLATES[f.template] || TEMPLATES.frente;
-      labelSpan.textContent = t.opciones
-        ? (calc.items[0] ? calc.items[0].label : '')
+      labelSpan.textContent = t.manual ? 'Precio cargado a mano'
+        : t.opciones ? (calc.items[0] ? calc.items[0].label : '')
         : 'Área: ' + calc.area.toFixed(2).replace('.', ',') + ' m²';
     }
     const desgloseDiv = document.getElementById('desglose-'+f.id);
@@ -1324,7 +1374,7 @@ async function generarPDF(modo){
       if (t.opciones){
         return [f.desc || '-', c.items[0] ? c.items[0].label : '-', fmt(pl)];
       }
-      return [f.desc || '-', fmt(pl)];
+      return [(f.desc || '-') + (t.galvanizada && f.galvanizada ? ' (chapa galvanizada)' : ''), fmt(pl)];
     });
 
     doc.autoTable({
@@ -1628,7 +1678,8 @@ async function enviarASheets(cliente, fecha, totalTransf, groups, order, numero,
   order.forEach(tkey => {
     resumen[tkey] = groups[tkey].map(f => {
       const c = calcularFrente(f);
-      const detalle = TEMPLATES[tkey].opciones
+      const detalle = TEMPLATES[tkey].manual ? 'agregado'
+        : TEMPLATES[tkey].opciones
         ? (c.items[0] ? c.items[0].label : '')
         : c.area.toFixed(2) + ' m²' + (f.anchoEstantes ? ', estantes ' + mostrarNum(f.anchoEstantes) + ' m' : '');
       return (f.desc || TEMPLATES[tkey].label) + ' (' + detalle + ')';
@@ -1643,7 +1694,7 @@ async function enviarASheets(cliente, fecha, totalTransf, groups, order, numero,
     bajomesada: resumen['bajomesada'] || '',
     // La planilla no tiene columna Alacena: va junto con la parrilla modular
     // en la columna "Parrilla modular" / "Otro".
-    otro: [resumen['parrillamodular'], resumen['alacena'], resumen['pantografo'], resumen['isla']].filter(Boolean).join('; '),
+    otro: [resumen['parrillamodular'], resumen['alacena'], resumen['pantografo'], resumen['isla'], resumen['agregado']].filter(Boolean).join('; '),
     // El mismo "Total a abonar" que figura en el PDF (antes iba sin el 12%).
     presupuesto: totalTransf,
     presupuestoEfectivo: totalEfvo,
@@ -1728,6 +1779,11 @@ function detalleFrente(f){
   const t = TEMPLATES[f.template] || TEMPLATES.frente;
   const c = calcularFrente(f);
   const d = { desc: f.desc || t.label, producto: t.label, total: precioLista(c.total), subtotal: c.total, ganancia: c.ganancia || 0, datos: [], costos: [] };
+  if (t.manual){
+    d.datos.push('Agregado con precio cargado a mano');
+    d.costos.push({ label: 'Precio al cliente', value: d.total });
+    return d;
+  }
   if (t.opciones){
     d.datos.push('Medida: ' + c.items[0].label);
     d.costos.push({ label: 'Precio de esa medida', value: c.total });
@@ -1745,7 +1801,8 @@ function detalleFrente(f){
   if (cant.length) d.datos.push(cant.join(' · '));
   let i = 0;
   t.perM2.forEach(it => {
-    d.costos.push({ label: it.label + ' (' + m(c.area) + ' m² × ' + fmt(val('v_'+f.template+'_'+it.key)) + ')', value: c.items[i++].value });
+    const pm = precioM2(f, t, it);
+    d.costos.push({ label: pm.label + ' (' + m(c.area) + ' m² × ' + fmt(pm.v) + ')', value: c.items[i++].value });
   });
   t.perUnit.forEach(it => {
     const q = f[it.qty] || 0;
@@ -1755,6 +1812,7 @@ function detalleFrente(f){
   });
   fijosDe(f, t).lista.forEach(it => { d.costos.push({ label: it.label, value: c.items[i++].value }); });
   if (f.soloBM) d.datos.push('Modo: ' + (t.soloLabel || 'Solo bajo mesada'));
+  if (t.galvanizada && f.galvanizada) d.datos.push('Con chapa galvanizada');
   if (t.estante){
     const sub = c.items[i++].value;
     const m2 = (f.anchoEstantes || 0) * t.estante.prof;
